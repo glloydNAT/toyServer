@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toy Polyglot OS Gallery</title>
+  <style>
+    :root {
+      --bg: #080c16;
+      --surface: #111827;
+      --surface-hover: #172033;
+      --border: #243047;
+      --border-hover: #4cc9f0;
+      --text: #eef2ff;
+      --muted: #8b9ab5;
+      --accent: #4cc9f0;
+      --gold: #ffd166;
+      --ok: #06d6a0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #10192e 0%, var(--bg) 55%);
+      color: var(--text);
+      font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 28px 20px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="search"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      padding: 7px 12px;
+      width: 210px;
+      outline: none;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      outline: none;
+    }
+
+    .cover-wrap {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      background: #050811;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .meta {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .route {
+      font-size: 12px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .source {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .dirs {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dirs ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>TOY POLYGLOT OS GALLERY</h1>
+        <p class="subtitle">Click any cover image to serve its <code>.png</code> payload as <code>.html</code> in a new tab</p>
+      </div>
+      <div class="toolbar">
+        <span id="status" class="status"></span>
+        <input id="filter" type="search" placeholder="Filter OS images..." aria-label="Filter OS images">
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main id="grid" class="grid" aria-live="polite"></main>
+
+    <footer id="dirs" class="dirs"></footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const grid = document.getElementById("grid");
+      const filterInput = document.getElementById("filter");
+      const refreshBtn = document.getElementById("refresh");
+      const statusEl = document.getElementById("status");
+      const dirsEl = document.getElementById("dirs");
+
+      let allApps = [];
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        const units = ["KiB", "MiB", "GiB"];
+        let value = bytes / 1024;
+        let idx = 0;
+        while (value >= 1024 && idx < units.length - 1) {
+          value /= 1024;
+          idx++;
+        }
+        return value.toFixed(2) + " " + units[idx];
+      }
+
+      function formatDate(iso) {
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString();
+      }
+
+      function renderApps() {
+        const query = filterInput.value.trim().toLowerCase();
+        const filtered = query
+          ? allApps.filter((a) => a.name.toLowerCase().includes(query) || a.fileName.toLowerCase().includes(query))
+          : allApps;
+
+        grid.textContent = "";
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = allApps.length === 0
+            ? "No polyglot .png files found yet. Drop a .png image into ./apps or add its folder to config.json, then click Refresh."
+            : "No OS images match your filter.";
+          grid.appendChild(empty);
+          return;
+        }
+
+        for (const app of filtered) {
+          const card = document.createElement("a");
+          card.className = "card";
+          card.href = app.url;
+          card.target = "_blank";
+          card.rel = "noopener";
+          card.title = "Open " + app.virtualFileName + " in a new tab";
+
+          const coverWrap = document.createElement("div");
+          coverWrap.className = "cover-wrap";
+
+          const img = document.createElement("img");
+          img.src = app.coverUrl + "?v=" + encodeURIComponent(app.mtime);
+          img.alt = app.name + " cover image";
+          img.loading = "lazy";
+          coverWrap.appendChild(img);
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+
+          const name = document.createElement("div");
+          name.className = "name";
+          name.textContent = app.name;
+
+          const route = document.createElement("div");
+          route.className = "route";
+          route.textContent = location.origin + app.url;
+
+          const details = document.createElement("div");
+          details.className = "details";
+          const size = document.createElement("span");
+          size.textContent = formatBytes(app.size);
+          const modified = document.createElement("span");
+          modified.textContent = formatDate(app.mtime);
+          details.appendChild(size);
+          details.appendChild(modified);
+
+          const source = document.createElement("div");
+          source.className = "source";
+          source.textContent = app.sourceDir;
+          source.title = app.sourceDir + "/" + app.fileName;
+
+          meta.appendChild(name);
+          meta.appendChild(route);
+          meta.appendChild(details);
+          meta.appendChild(source);
+
+          card.appendChild(coverWrap);
+          card.appendChild(meta);
+          grid.appendChild(card);
+        }
+      }
+
+      function renderDirs(dirs) {
+        dirsEl.textContent = "";
+        if (!Array.isArray(dirs) || dirs.length === 0) return;
+
+        const label = document.createElement("div");
+        label.textContent = "Scanning directories:";
+        const list = document.createElement("ul");
+        for (const dir of dirs) {
+          const li = document.createElement("li");
+          li.textContent = dir;
+          list.appendChild(li);
+        }
+        dirsEl.appendChild(label);
+        dirsEl.appendChild(list);
+      }
+
+      async function loadApps() {
+        try {
+          const resp = await fetch("/api/apps", { cache: "no-store" });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          allApps = Array.isArray(data.apps) ? data.apps : [];
+          statusEl.textContent = allApps.length + (allApps.length === 1 ? " OS" : " OSes");
+          renderApps();
+          renderDirs(data.dirs);
+        } catch (err) {
+          statusEl.textContent = "Error: " + err.message;
+        }
+      }
+
+      filterInput.addEventListener("input", renderApps);
+      refreshBtn.addEventListener("click", loadApps);
+      window.addEventListener("focus", loadApps);
+
+      loadApps();
+    })();
+  </script>
+</body>
+</html>
